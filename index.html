@@ -1,0 +1,714 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Design and Layout Grid Calculator</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@200;300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --input-focus: #2d8cf0;
+            --font-color: #323232;
+            --font-color-sub: #666;
+            --bg-color: #fff;
+            --main-color: #323232;
+            --accent-color: #2d8cf0;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            transition: all 0.2s ease;
+        }
+
+        body {
+            font-family: 'Manrope', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif;
+            background: linear-gradient(135deg, #f5f5f5, #e8e8e8);
+            min-height: 100vh;
+            padding: 32px 24px;
+        }
+
+        .container {
+            max-width: 1536px;
+            margin: 0 auto;
+        }
+
+        .title-main {
+            color: var(--font-color);
+            font-weight: 800;
+            font-size: 56px;
+            line-height: 1.1;
+            margin-bottom: 16px;
+            letter-spacing: -2px;
+            text-align: center;
+        }
+
+        .subtitle-main {
+            color: var(--font-color-sub);
+            font-weight: 500;
+            font-size: 14px;
+            line-height: 1.5;
+            margin-bottom: 48px;
+            max-width: 50%;
+            margin-left: auto;
+            margin-right: auto;
+            text-align: center;
+        }
+
+        .grid-layout {
+            display: grid;
+            grid-template-columns: 300px 1fr;
+            gap: 32px;
+            margin-bottom: 48px;
+        }
+
+        .card {
+            background: var(--bg-color);
+            border: 3px solid var(--main-color);
+            border-radius: 8px;
+            box-shadow: 6px 6px 0 var(--main-color);
+            padding: 24px;
+        }
+
+        .card-title {
+            color: var(--font-color);
+            font-weight: 700;
+            font-size: 18px;
+            margin-bottom: 20px;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        .input-group label {
+            display: block;
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: var(--font-color);
+        }
+
+        .input-field {
+            width: 100%;
+            height: 48px;
+            border: 2px solid var(--main-color);
+            border-radius: 6px;
+            background: var(--bg-color);
+            box-shadow: 4px 4px 0 var(--main-color);
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--font-color);
+            padding: 0 16px;
+            outline: none;
+            font-family: 'Manrope', sans-serif;
+        }
+
+        .input-field:focus {
+            border-color: var(--input-focus);
+            transform: translate(-1px, -1px);
+            box-shadow: 5px 5px 0 var(--main-color);
+        }
+
+        input[type="number"]::-webkit-outer-spin-button,
+        input[type="number"]::-webkit-inner-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+
+        input[type="number"] {
+            -moz-appearance: textfield;
+        }
+
+        .grid-cols-2 {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+        }
+
+        .preview-container {
+            padding: 24px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 500px;
+        }
+
+        .grid-canvas {
+            position: relative;
+            background: #f8f9fa;
+            border: 2px solid var(--main-color);
+        }
+
+        .column-indicator {
+            background: rgba(45, 140, 240, 0.2);
+            border: 1px solid #2d8cf0;
+            position: absolute;
+            transition: all 0.3s ease;
+        }
+
+        .row-indicator {
+            background: rgba(77, 240, 45, 0.2);
+            border: 1px solid #0df051;
+            position: absolute;
+            transition: all 0.3s ease;
+        }
+
+        .margin-indicator {
+            background: rgba(239, 68, 68, 0.15);
+            position: absolute;
+        }
+
+        .baseline-indicator {
+            background: rgba(34, 197, 94, 0.3);
+            position: absolute;
+            height: 1px;
+        }
+
+        .visibility-controls {
+            display: flex;
+            gap: 16px;
+            margin-top: 20px;
+            justify-content: center;
+        }
+
+        .visibility-group {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-visibility {
+            width: 48px;
+            height: 48px;
+            min-width: 48px;
+            min-height: 48px;
+            border: 2px solid var(--main-color);
+            border-radius: 50%;
+            box-shadow: 4px 4px 0 var(--main-color);
+            padding: 12px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s ease;
+            background: #ef4444;
+            color: white;
+        }
+
+        .btn-visibility.columns {
+            background: #2d8cf0;
+        }
+
+        .btn-visibility.baseline {
+            background: #22c55e;
+        }
+
+        .btn-visibility:hover {
+            transform: translate(-1px, -1px);
+            box-shadow: 5px 5px 0 var(--main-color);
+        }
+
+        .btn-visibility:active {
+            transform: translate(2px, 2px);
+            box-shadow: 2px 2px 0 var(--main-color);
+        }
+
+        .btn-visibility.inactive {
+            background: var(--bg-color);
+            color: #ef4444;
+            border-color: #ef4444;
+            box-shadow: 4px 4px #ef4444;
+        }
+
+        .btn-visibility.columns.inactive {
+            color: #2d8cf0;
+            border-color: #2d8cf0;
+            box-shadow: 4px 4px #2d8cf0;
+        }
+
+        .btn-visibility.baseline.inactive {
+            color: #22c55e;
+            border-color: #22c55e;
+            box-shadow: 4px 4px #22c55e;
+        }
+
+        .visibility-label {
+            font-size: 12px;
+            font-weight: 600;
+            text-align: center;
+            color: #666;
+        }
+
+        .color-value {
+            font-weight: 700;
+        }
+
+        .measurements-section {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 32px;
+            margin-top: 32px;
+            padding-top: 32px;
+            border-top: 2px solid #eee;
+        }
+
+        .measurement-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+        }
+
+        .measurement-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 0;
+            border-bottom: 2px solid #eee;
+        }
+
+        .measurement-value {
+            font-family: 'Manrope', monospace;
+            font-weight: 600;
+            color: var(--font-color);
+            background: #f8f9fa;
+            padding: 2px 8px;
+            border-radius: 4px;
+            border: 1px solid #ddd;
+        }
+
+        .export-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .btn-export {
+            background: var(--bg-color);
+            color: var(--font-color);
+            border: 2px solid var(--main-color);
+            border-radius: 6px;
+            box-shadow: 4px 4px 0 var(--main-color);
+            padding: 12px 20px;
+            font-weight: 600;
+            font-size: 16px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            justify-content: center;
+            font-family: 'Manrope', sans-serif;
+        }
+
+        .btn-export:hover {
+            transform: translate(-1px, -1px);
+            box-shadow: 5px 5px 0 var(--main-color);
+        }
+
+        .btn-export:active {
+            transform: translate(2px, 2px);
+            box-shadow: 2px 2px 0 var(--main-color);
+        }
+
+        .icon {
+            width: 20px;
+            height: 20px;
+        }
+
+        @media (max-width: 1024px) {
+            .grid-layout {
+                grid-template-columns: 1fr;
+            }
+
+            .title-main {
+                font-size: 36px;
+            }
+
+            .subtitle-main {
+                max-width: 100%;
+                font-size: 14px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1 class="title-main">Design and Layout Grid Calculator</h1>
+        <p class="subtitle-main">built by Liam Pullara</p>
+
+        <div class="grid-layout">
+            <!-- Left Sidebar: Settings -->
+            <div>
+                <div class="card">
+                    <h2 class="card-title">1. First set your Artboard Size</h2>
+                    <div class="input-group">
+                        <label>Width (px)</label>
+                        <input type="number" id="width" class="input-field" value="1920" min="100">
+                    </div>
+                    <div class="input-group">
+                        <label>Height (px)</label>
+                        <input type="number" id="height" class="input-field" value="1080" min="100">
+                    </div>
+                </div>
+
+                <div class="card" style="margin-top: 24px;">
+                    <h2 class="card-title">2. Now set up your grid, margins and baseline</h2>
+                    <div class="input-group">
+                        <label>Columns</label>
+                        <input type="number" id="columns" class="input-field" value="6" min="1" max="24">
+                    </div>
+                    <div class="input-group">
+                        <label>Rows</label>
+                        <input type="number" id="rows" class="input-field" value="6" min="1" max="24">
+                    </div>
+                    <div class="input-group">
+                        <label>Margin (px)</label>
+                        <input type="number" id="margin" class="input-field" value="24" min="0">
+                    </div>
+                    <div class="input-group">
+                        <label>Gutter (px)</label>
+                        <input type="number" id="gutter" class="input-field" value="24" min="0">
+                    </div>
+                    <div class="input-group">
+                        <label>Baseline Grid (px)</label>
+                        <input type="number" id="baseline" class="input-field" value="24" min="1">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right: Preview -->
+            <div class="card">
+                <h2 class="card-title">Grid Preview</h2>
+                <div class="preview-container">
+                    <canvas id="gridCanvas"></canvas>
+                </div>
+
+                <div class="visibility-controls">
+                    <div class="visibility-group">
+                        <button id="btnMargins" class="btn-visibility" title="Show/Hide Margins">
+                            <svg class="icon" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2"/></svg>
+                        </button>
+                        <span class="visibility-label">Margins<br><span class="color-value" style="color: #ef4444;" id="marginValue">24px</span></span>
+                    </div>
+                    <div class="visibility-group">
+                        <button id="btnColumns" class="btn-visibility columns" title="Show/Hide Columns">
+                            <svg class="icon" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect width="6" height="14" x="2" y="5" rx="2"/><rect width="6" height="10" x="16" y="7" rx="2"/><path d="M12 2v20"/></svg>
+                        </button>
+                        <span class="visibility-label">Columns and Rows<br><span class="color-value" style="color: #2d8cf0;" id="columnsValue">12 cols</span></span>
+                    </div>
+                </div>
+
+                <div class="measurements-section">
+                    <div>
+                        <h3 class="card-title">Measurements</h3>
+                        <div class="measurement-grid">
+                            <div class="measurement-item">
+                                <span>Content Width:</span>
+                                <span class="measurement-value" id="contentWidth">1152px</span>
+                            </div>
+                            <div class="measurement-item">
+                                <span>Column Width:</span>
+                                <span class="measurement-value" id="columnWidth">82px</span>
+                            </div>
+                            <div class="measurement-item">
+                                <span>Row Height:</span>
+                                <span class="measurement-value" id="rowHeight">104px</span>
+                            </div>
+                            <div class="measurement-item">
+                                <span>Aspect Ratio:</span>
+                                <span class="measurement-value" id="aspectRatio">1.50</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div>
+                        <h3 class="card-title">Export Options</h3>
+                        <div class="export-buttons">
+                            <button class="btn-export" onclick="exportPNG()">
+                                <svg class="icon" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><circle cx="10" cy="12" r="2"/><path d="m20 17-1.296-1.296a2.41 2.41 0 0 0-3.408 0L9 22"/></svg>
+                                Export PNG
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('gridCanvas');
+        const ctx = canvas.getContext('2d', { alpha: true });
+        
+        const settings = {
+            width: 1920,
+            height: 1080,
+            columns: 6,
+            rows: 6,
+            margin: 24,
+            gutter: 24,
+            baseline: 24
+        };
+
+        const visibility = {
+            margins: true,
+            columns: true,
+            baseline: false
+        };
+
+        // Input listeners
+        document.getElementById('width').addEventListener('input', (e) => {
+            settings.width = parseInt(e.target.value) || 100;
+            drawGrid();
+        });
+
+        document.getElementById('height').addEventListener('input', (e) => {
+            settings.height = parseInt(e.target.value) || 100;
+            drawGrid();
+        });
+
+        document.getElementById('columns').addEventListener('input', (e) => {
+            settings.columns = parseInt(e.target.value) || 1;
+            drawGrid();
+        });
+
+        document.getElementById('rows').addEventListener('input', (e) => {
+            settings.rows = parseInt(e.target.value) || 1;
+            drawGrid();
+        });
+
+        document.getElementById('margin').addEventListener('input', (e) => {
+            settings.margin = parseInt(e.target.value) || 0;
+            drawGrid();
+        });
+
+        document.getElementById('gutter').addEventListener('input', (e) => {
+            settings.gutter = parseInt(e.target.value) || 0;
+            drawGrid();
+        });
+
+        document.getElementById('baseline').addEventListener('input', (e) => {
+            settings.baseline = parseInt(e.target.value) || 1;
+            drawGrid();
+        });
+
+        // Visibility toggles
+        document.getElementById('btnMargins').addEventListener('click', () => {
+            visibility.margins = !visibility.margins;
+            document.getElementById('btnMargins').classList.toggle('inactive');
+            drawGrid();
+        });
+
+        document.getElementById('btnColumns').addEventListener('click', () => {
+            visibility.columns = !visibility.columns;
+            document.getElementById('btnColumns').classList.toggle('inactive');
+            drawGrid();
+        });
+
+        document.getElementById('btnBaseline').addEventListener('click', () => {
+            visibility.baseline = !visibility.baseline;
+            document.getElementById('btnBaseline').classList.toggle('inactive');
+            drawGrid();
+        });
+
+        function drawGrid() {
+            // Calculate scale to fit canvas in container (max 800x600)
+            const maxWidth = 800;
+            const maxHeight = 600;
+            const scaleW = maxWidth / settings.width;
+            const scaleH = maxHeight / settings.height;
+            const scale = Math.min(scaleW, scaleH, 1);
+
+            canvas.width = settings.width * scale;
+            canvas.height = settings.height * scale;
+            
+            ctx.scale(scale, scale);
+            ctx.clearRect(0, 0, settings.width, settings.height);
+
+            // Background
+            ctx.fillStyle = '#f8f9fa';
+            ctx.fillRect(0, 0, settings.width, settings.height);
+
+            const contentWidth = settings.width - settings.margin * 2;
+            const contentHeight = settings.height - settings.margin * 2;
+
+            // Calculate column and row dimensions
+            const totalGutterWidth = (settings.columns - 1) * settings.gutter;
+            const columnWidth = (contentWidth - totalGutterWidth) / settings.columns;
+
+            const totalGutterHeight = (settings.rows - 1) * settings.gutter;
+            const rowHeight = (contentHeight - totalGutterHeight) / settings.rows;
+
+            // Draw margins
+            if (visibility.margins) {
+                ctx.fillStyle = 'rgba(239, 68, 68, 0.15)';
+                // Top, bottom, left, right margins
+                ctx.fillRect(0, 0, settings.width, settings.margin);
+                ctx.fillRect(0, settings.height - settings.margin, settings.width, settings.margin);
+                ctx.fillRect(0, settings.margin, settings.margin, contentHeight);
+                ctx.fillRect(settings.width - settings.margin, settings.margin, settings.margin, contentHeight);
+            }
+
+            // Draw columns
+            if (visibility.columns) {
+                ctx.fillStyle = 'rgba(44, 44, 44, 0.3)';
+                ctx.strokeStyle = 'rgba(44, 44, 44, 0.85)';
+                ctx.lineWidth = 1;
+
+                for (let i = 0; i < settings.columns; i++) {
+                    const x = settings.margin + i * (columnWidth + settings.gutter);
+                    ctx.fillRect(x, settings.margin, columnWidth, contentHeight);
+                    ctx.strokeRect(x, settings.margin, columnWidth, contentHeight);
+                }
+            }
+
+            // Draw rows
+            if (visibility.columns) {
+                ctx.fillStyle = 'rgba(128, 128, 128, 0.2)';
+                ctx.strokeStyle = 'rgba(128, 128, 128, 0.85)';
+                ctx.lineWidth = 1;
+
+                for (let i = 0; i < settings.rows; i++) {
+                    const y = settings.margin + i * (rowHeight + settings.gutter);
+                    ctx.fillRect(settings.margin, y, contentWidth, rowHeight);
+                    ctx.strokeRect(settings.margin, y, contentWidth, rowHeight);
+                }
+            }
+
+            // Draw baseline grid
+            if (visibility.baseline) {
+                ctx.strokeStyle = 'rgba(34, 197, 94, 0.5)';
+                ctx.lineWidth = 1;
+                for (let y = settings.baseline; y < settings.height; y += settings.baseline) {
+                    ctx.beginPath();
+                    ctx.moveTo(0, y);
+                    ctx.lineTo(settings.width, y);
+                    ctx.stroke();
+                }
+            }
+
+            ctx.setTransform(1, 0, 0, 1, 0, 0);
+
+            // Update measurements
+            updateMeasurements(contentWidth, columnWidth, rowHeight);
+        }
+
+        function updateMeasurements(contentWidth, columnWidth, rowHeight) {
+            document.getElementById('contentWidth').textContent = Math.round(contentWidth) + 'px';
+            document.getElementById('columnWidth').textContent = Math.round(columnWidth * 100) / 100 + 'px';
+            document.getElementById('rowHeight').textContent = Math.round(rowHeight * 100) / 100 + 'px';
+            document.getElementById('aspectRatio').textContent = (settings.width / settings.height).toFixed(2);
+            document.getElementById('marginValue').textContent = settings.margin + 'px';
+            document.getElementById('columnsValue').textContent = settings.columns + ' cols';
+            document.getElementById('baselineValue').textContent = settings.baseline + 'px';
+        }
+
+        function exportPNG() {
+            const exportCanvas = document.createElement('canvas');
+            const exportCtx = exportCanvas.getContext('2d', { alpha: true });
+
+            exportCanvas.width = settings.width;
+            exportCanvas.height = settings.height;
+
+            // Background
+            exportCtx.fillStyle = '#f8f9fa';
+            exportCtx.fillRect(0, 0, settings.width, settings.height);
+
+            const contentWidth = settings.width - settings.margin * 2;
+            const contentHeight = settings.height - settings.margin * 2;
+
+            const totalGutterWidth = (settings.columns - 1) * settings.gutter;
+            const columnWidth = (contentWidth - totalGutterWidth) / settings.columns;
+
+            const totalGutterHeight = (settings.rows - 1) * settings.gutter;
+            const rowHeight = (contentHeight - totalGutterHeight) / settings.rows;
+
+            if (visibility.margins) {
+                exportCtx.fillStyle = 'rgba(239, 68, 68, 0.15)';
+                exportCtx.fillRect(0, 0, settings.width, settings.margin);
+                exportCtx.fillRect(0, settings.height - settings.margin, settings.width, settings.margin);
+                exportCtx.fillRect(0, settings.margin, settings.margin, contentHeight);
+                exportCtx.fillRect(settings.width - settings.margin, settings.margin, settings.margin, contentHeight);
+            }
+
+            if (visibility.columns) {
+                exportCtx.fillStyle = 'rgba(45, 140, 240, 0.2)';
+                exportCtx.strokeStyle = 'rgba(45, 140, 240, 1)';
+                exportCtx.lineWidth = 2;
+
+                for (let i = 0; i < settings.columns; i++) {
+                    const x = settings.margin + i * (columnWidth + settings.gutter);
+                    exportCtx.fillRect(x, settings.margin, columnWidth, contentHeight);
+                    exportCtx.strokeRect(x, settings.margin, columnWidth, contentHeight);
+                }
+
+                for (let i = 0; i < settings.rows; i++) {
+                    const y = settings.margin + i * (rowHeight + settings.gutter);
+                    exportCtx.fillRect(settings.margin, y, contentWidth, rowHeight);
+                    exportCtx.strokeRect(settings.margin, y, contentWidth, rowHeight);
+                }
+            }
+
+            if (visibility.baseline) {
+                exportCtx.strokeStyle = 'rgba(34, 197, 94, 0.5)';
+                exportCtx.lineWidth = 1;
+                for (let y = settings.baseline; y < settings.height; y += settings.baseline) {
+                    exportCtx.beginPath();
+                    exportCtx.moveTo(0, y);
+                    exportCtx.lineTo(settings.width, y);
+                    exportCtx.stroke();
+                }
+            }
+
+            exportCanvas.toBlob((blob) => {
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `grid-${settings.columns}x${settings.rows}-${settings.width}x${settings.height}.png`;
+                a.click();
+                URL.revokeObjectURL(url);
+            }, 'image/png');
+        }
+
+        function copyCSS() {
+            const contentWidth = settings.width - settings.margin * 2;
+            const totalGutterWidth = (settings.columns - 1) * settings.gutter;
+            const columnWidth = (contentWidth - totalGutterWidth) / settings.columns;
+
+            const css = `.grid-container {
+  max-width: ${settings.width}px;
+  margin: 0 auto;
+  padding: 0 ${settings.margin}px;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(${settings.columns}, 1fr);
+  grid-template-rows: repeat(${settings.rows}, 1fr);
+  gap: ${settings.gutter}px;
+}
+
+.grid-col {
+  /* Each column is ${Math.round(columnWidth * 100) / 100}px wide */
+}
+
+/* Baseline grid */
+.baseline-grid {
+  background-image: linear-gradient(to bottom, transparent ${settings.baseline - 1}px, rgba(0, 0, 0, 0.1) ${settings.baseline}px);
+  background-size: 100% ${settings.baseline}px;
+}`;
+
+            navigator.clipboard.writeText(css).then(() => {
+                alert('CSS copied to clipboard!');
+            }).catch(err => {
+                console.error('Failed to copy CSS:', err);
+            });
+        }
+
+        // Initial draw
+        drawGrid();
+    </script>
+</body>
+</html>
